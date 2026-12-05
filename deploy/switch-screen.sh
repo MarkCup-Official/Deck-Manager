@@ -6,7 +6,19 @@ if (( EUID == 0 )); then
     exit 1
 fi
 systemctl --user is-active --quiet graphical-session.target
-test -f /etc/systemd/user/deck-manager-screen.service
+unit_file=/etc/systemd/user/deck-manager-screen.service
+test -f "$unit_file"
+# Older global units cannot clear BusName= through a drop-in. Override the full fragment.
+user_unit="$HOME/.config/systemd/user/deck-manager-screen.service"
+if grep -Fxq 'BusName=io.local.DisplaySchedule' "$unit_file" && [[ ! -f "$user_unit" ]]; then
+    install -D -m 0644 deploy/deck-manager-screen.service "$user_unit"
+elif cmp -s "$unit_file" "$user_unit"; then
+    enabled=false
+    if systemctl --user is-enabled --quiet deck-manager-screen.service; then enabled=true; fi
+    rm -- "$user_unit"
+    systemctl --user daemon-reload
+    if [[ "$enabled" == true ]]; then systemctl --user reenable deck-manager-screen.service; fi
+fi
 if systemctl --user is-active --quiet deck-manager-screen.service; then
     echo 'Deck Manager already owns screen control.'
     exit 0

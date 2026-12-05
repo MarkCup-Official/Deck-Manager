@@ -4,8 +4,7 @@ After=graphical-session-pre.target
 PartOf=graphical-session.target
 
 [Service]
-Type=dbus
-BusName=io.local.DisplaySchedule
+Type=exec
 WorkingDirectory=/opt/deck-manager
 ExecStart=/usr/bin/python3 -m deck_manager.display /var/lib/deck-manager/screen.json
 ExecStopPost=-/usr/bin/python3 -m deck_manager.display_backlight
