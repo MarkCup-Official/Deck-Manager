@@ -1,0 +1,18 @@
+[Unit]
+Description=Deck Manager supervisor and dashboard
+After=network.target dbus.service
+
+[Service]
+User=@USER@
+WorkingDirectory=/opt/deck-manager
+ExecStart=/usr/bin/python3 -m deck_manager.server
+EnvironmentFile=/etc/deck-manager/network.conf
+Environment=PYTHONDONTWRITEBYTECODE=1
+StateDirectory=deck-manager
+StateDirectoryMode=0700
+Restart=on-failure
+RestartSec=2
+NoNewPrivileges=yes
+
+[Install]
+WantedBy=multi-user.target

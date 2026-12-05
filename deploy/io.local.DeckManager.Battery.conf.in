@@ -1,0 +1,22 @@
+<!DOCTYPE busconfig PUBLIC "-//freedesktop//DTD D-Bus Bus Configuration 1.0//EN"
+"http://www.freedesktop.org/standards/dbus/1.0/busconfig.dtd">
+<busconfig>
+  <policy user="root">
+    <allow own="io.local.DeckManager.Battery"/>
+    <allow send_destination="io.local.DeckManager.Battery"/>
+  </policy>
+  <policy user="@USER@">
+    <allow send_destination="io.local.DeckManager.Battery" send_interface="io.local.DeckManager.Battery"
+           send_member="Apply"/>
+  </policy>
+  <policy context="default">
+    <allow send_destination="io.local.DeckManager.Battery" send_interface="io.local.DeckManager.Battery"
+           send_member="GetStatus"/>
+    <allow send_destination="io.local.DeckManager.Battery" send_interface="io.local.DeckManager.Battery"
+           send_member="GetShutdown"/>
+    <allow send_destination="io.local.DeckManager.Battery" send_interface="io.local.DeckManager.Battery"
+           send_member="Register"/>
+    <allow send_destination="io.local.DeckManager.Battery" send_interface="io.local.DeckManager.Battery"
+           send_member="Acknowledge"/>
+  </policy>
+</busconfig>

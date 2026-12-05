@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Deck Manager</title>
+  <link rel="stylesheet" href="/styles.css">
+  <script src="/app.js" defer></script>
+</head>
+<body>
+  <aside class="sidebar">
+    <a href="#overview" class="brand"><span class="brand-mark">D</span><span>Deck Manager</span></a>
+    <nav aria-label="控制面板导航">
+      <a href="#overview" data-view="overview"><span aria-hidden="true">▦</span>总览</a>
+      <a href="#screen" data-view="screen"><span aria-hidden="true">▣</span>屏幕</a>
+      <a href="#battery" data-view="battery"><span aria-hidden="true">◫</span>电池与 UPS</a>
+    </nav>
+    <div class="sidebar-bottom"><span class="status-dot"></span><span id="connection">正在连接</span></div>
+  </aside>
+  <main>
+    <header class="topbar"><span class="breadcrumb">控制面板 <span aria-hidden="true">/</span> <strong id="breadcrumb">总览</strong></span><button id="refresh" class="secondary" type="button">刷新</button></header>
+    <div class="workspace">
+      <div id="network-error" role="alert" class="message error" hidden></div>
+      <div id="shutdown-notice" role="status" class="message warning" hidden></div>
+      <section data-page="overview">
+        <div class="page-heading"><div><h1>设备总览</h1><p id="device-name">Steam Deck</p></div></div>
+        <div class="metrics">
+          <article class="card metric"><h2>电池电量</h2><p class="metric-value" id="capacity">—</p><p class="muted" id="charging">等待电池模块</p><meter id="capacity-meter" min="0" max="100" value="0" hidden></meter></article>
+          <article class="card metric"><h2>供电来源</h2><p class="metric-value" id="power-source">—</p><p class="muted">当前电源状态</p></article>
+          <article class="card metric"><h2>内置屏幕</h2><p class="metric-value" id="screen-power">—</p><p class="muted" id="screen-mode">等待屏幕模块</p></article>
+        </div>
+        <article class="card table-card">
+          <div class="card-heading"><h2>运行模块</h2><p>独立进程的运行状态和设置生效情况</p></div>
+          <table><thead><tr><th scope="col">模块</th><th scope="col">运行状态</th><th scope="col" class="seen">最近响应</th><th scope="col"><span class="visually-hidden">操作</span></th></tr></thead>
+          <tbody>
+            <tr><td>屏幕</td><td><span class="badge" id="screen-health">—</span></td><td class="seen" id="screen-seen">—</td><td><a class="manage" href="#screen">管理 <span aria-hidden="true">→</span></a></td></tr>
+            <tr><td>电池与 UPS</td><td><span class="badge" id="battery-health">—</span></td><td class="seen" id="battery-seen">—</td><td><a class="manage" href="#battery">管理 <span aria-hidden="true">→</span></a></td></tr>
+          </tbody></table>
+        </article>
+      </section>
+      <section data-page="screen" hidden>
+        <div class="page-heading"><div><h1>屏幕</h1><p>配置熄屏计划、按键唤醒与 UU 串流背光。</p></div><button id="wake" type="button" class="secondary">临时亮屏</button></div>
+        <div id="screen-error" role="status" class="message warning" hidden></div>
+        <form id="screen-form" class="card form-card">
+          <div class="card-heading"><h2>屏幕策略</h2><p id="screen-confirmation">正在读取设置</p></div>
+          <fieldset disabled>
+            <label>日间开始 <input type="time" name="day_start" required></label>
+            <label>夜间开始 <input type="time" name="night_start" required></label>
+            <label>日间模式 <select name="day_mode"><option value="idle">闲置熄屏</option><option value="on">常亮</option><option value="off">熄屏</option></select></label>
+            <label>夜间模式 <select name="night_mode"><option value="idle">闲置熄屏</option><option value="on">常亮</option><option value="off">熄屏</option></select></label>
+            <label>闲置秒数 <input type="number" name="idle_timeout_seconds" min="1" max="3600" required></label>
+            <label>按键亮屏秒数 <input type="number" name="button_wake_seconds" min="1" max="3600" required></label>
+            <label>时区 <input type="text" name="timezone" required></label>
+            <label class="check"><input type="checkbox" name="remote_blank"> UU 串流时熄灭内置背光</label>
+          </fieldset>
+          <div class="form-footer"><p id="screen-feedback" aria-live="polite"></p><button type="submit" disabled>保存设置</button></div>
+        </form>
+      </section>
+      <section data-page="battery" hidden>
+        <div class="page-heading"><div><h1>电池与 UPS</h1><p>管理长期插电和低电量关机策略。</p></div></div>
+        <div id="battery-error" role="status" class="message warning" hidden></div>
+        <div class="card stats-row">
+          <div><span>驱动当前上限</span><strong id="hardware-limit">—</strong></div>
+          <div><span>限充接口</span><strong id="limit-availability">—</strong></div>
+          <div><span>UPS</span><strong id="ups-state">—</strong></div>
+        </div>
+        <form id="battery-form" class="card form-card">
+          <div class="card-heading"><h2>电源策略</h2><p id="battery-confirmation">正在读取设置</p></div>
+          <fieldset disabled>
+            <label class="check wide"><input type="checkbox" name="limit_enabled"> 启用 65% 充电上限，重启后核对并恢复</label>
+            <label>关机阈值（%） <input type="number" name="shutdown_threshold" min="5" max="60" required></label>
+            <label>最长等待时间（秒） <input type="number" name="shutdown_timeout_seconds" min="1" max="300" required></label>
+          </fieldset>
+          <div class="form-footer"><p id="battery-feedback" aria-live="polite"></p><button type="submit" disabled>保存设置</button></div>
+        </form>
+      </section>
+    </div>
+  </main>
+</body>
+</html>

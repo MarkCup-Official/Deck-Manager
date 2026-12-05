@@ -1,0 +1,9 @@
+polkit.addRule(function(action, subject) {
+    var verb = action.lookup("verb");
+    if (action.id === "org.freedesktop.systemd1.manage-units" &&
+        subject.user === "@USER@" &&
+        action.lookup("unit") === "deck-manager-battery.service" &&
+        ["start", "stop", "restart"].indexOf(verb) >= 0) {
+        return polkit.Result.YES;
+    }
+});

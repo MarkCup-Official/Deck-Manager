@@ -1,0 +1,8 @@
+[Unit]
+Description=Refresh Deck Manager screen schedule after a clock change
+Requisite=deck-manager-screen.service
+After=deck-manager-screen.service
+
+[Service]
+Type=oneshot
+ExecStart=/usr/bin/busctl --user call io.local.DisplaySchedule /io/local/DisplaySchedule io.local.DisplaySchedule Refresh

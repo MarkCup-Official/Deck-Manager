@@ -1,0 +1,3 @@
+#!/bin/sh
+cd /opt/deck-manager || exit 1
+exec /usr/bin/python3 -m deck_manager.client "$@"

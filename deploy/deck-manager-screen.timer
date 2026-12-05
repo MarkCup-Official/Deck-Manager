@@ -1,0 +1,10 @@
+[Unit]
+Description=Recheck Deck Manager screen schedule on system clock changes
+PartOf=graphical-session.target
+
+[Timer]
+OnClockChange=yes
+Unit=deck-manager-screen-refresh.service
+
+[Install]
+WantedBy=graphical-session.target

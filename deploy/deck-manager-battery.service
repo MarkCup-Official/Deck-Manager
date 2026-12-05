@@ -1,0 +1,21 @@
+[Unit]
+Description=Deck Manager battery and UPS worker
+After=dbus.service systemd-logind.service
+
+[Service]
+Type=dbus
+BusName=io.local.DeckManager.Battery
+WorkingDirectory=/opt/deck-manager
+ExecStart=/usr/bin/python3 -m deck_manager.battery
+Environment=PYTHONDONTWRITEBYTECODE=1
+StateDirectory=deck-manager-battery
+StateDirectoryMode=0700
+Restart=on-failure
+RestartSec=2
+NoNewPrivileges=yes
+ProtectHome=yes
+ProtectSystem=strict
+PrivateTmp=yes
+
+[Install]
+WantedBy=multi-user.target

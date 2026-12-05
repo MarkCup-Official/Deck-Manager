@@ -1,0 +1,16 @@
+[Unit]
+Description=Deck Manager MCP adapter
+After=network.target deck-manager.service
+
+[Service]
+User=@USER@
+WorkingDirectory=/opt/deck-manager
+ExecStart=/usr/bin/python3 -m deck_manager.mcp
+EnvironmentFile=/etc/deck-manager/network.conf
+Environment=PYTHONDONTWRITEBYTECODE=1
+Restart=on-failure
+RestartSec=2
+NoNewPrivileges=yes
+
+[Install]
+WantedBy=multi-user.target
