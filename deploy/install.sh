@@ -30,4 +30,12 @@ systemctl daemon-reload
 busctl --system call org.freedesktop.DBus /org/freedesktop/DBus org.freedesktop.DBus ReloadConfig
 systemctl enable deck-manager.service deck-manager-mcp.service deck-manager-battery.service
 systemctl restart deck-manager-battery.service deck-manager.service deck-manager-mcp.service
-deckctl status
+for attempt in {1..20}; do
+    if status=$(deckctl status 2>/dev/null); then
+        printf '%s\n' "$status"
+        exit 0
+    fi
+    sleep 0.25
+done
+echo 'The dashboard did not start. Check journalctl -u deck-manager.service.' >&2
+exit 1

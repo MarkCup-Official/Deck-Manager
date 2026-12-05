@@ -171,6 +171,8 @@ class BatteryWorker:
             else:
                 return status | {"applied": True, "error": None}
             if current != target:
+                if self.dry_run and self.hardware.root == Path("/sys"):
+                    raise ValueError("Dry run cannot change the real charging limit")
                 path.write_text(f"{target}\n")
             current = read_int(path)
             if current != target:
@@ -262,6 +264,7 @@ def main():
     parser.add_argument("--sysfs", type=Path, default=Path("/sys"))
     parser.add_argument("--dry-run", action="store_true")
     args = parser.parse_args()
+    args.sysfs = args.sysfs.resolve()
     if args.sysfs != Path("/sys") and not args.dry_run:
         parser.error("Using simulated hardware requires --dry-run")
     bus = Gio.bus_get_sync(Gio.BusType.SYSTEM)

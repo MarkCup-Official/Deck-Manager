@@ -13,7 +13,7 @@ from .common import (
     BATTERY_BUS, BATTERY_DEFAULTS, BATTERY_PATH, SCREEN_BUS, SCREEN_DEFAULTS, SCREEN_PATH,
     atomic_json, read_json, validate_settings,
 )
-from .dbus import call, json_argument, open_worker_bus
+from .dbus import DBUS, call, json_argument, open_worker_bus
 
 
 @dataclass(frozen=True)
@@ -56,7 +56,19 @@ class Supervisor:
             if module.scope == "user":
                 bus.close_sync(None)
 
-    def refresh(self, module, force_apply=False):
+    def desktop_ready(self):
+        try:
+            bus = open_worker_bus("user")
+            try:
+                available, = call(bus, DBUS, "/org/freedesktop/DBus", DBUS, "NameHasOwner",
+                                  GLib.Variant("(s)", ("org.gnome.Mutter.DisplayConfig",)))
+                return available
+            finally:
+                bus.close_sync(None)
+        except GLib.Error:
+            return False
+
+    def refresh(self, module):
         with self.lock:
             record = self.desired(module)
             previous = self.snapshots.get(module.identifier, {})
@@ -67,13 +79,13 @@ class Supervisor:
                 status = json.loads(result)
                 last_seen = datetime.now(timezone.utc).isoformat()
                 applied = status.get("applied_revision")
-                if force_apply or (applied != record["revision"] and record["revision"] != 0):
+                if applied != record["revision"] and record["revision"] != 0:
                     if module.scope == "system":
                         self.request(module, "Apply", json_argument(record))
                     else:
                         self.request(module, "Reload")
             except (GLib.Error, OSError, ValueError) as error:
-                if status["health"] == "offline" and module.scope == "user":
+                if status["health"] == "offline" and module.scope == "user" and not self.desktop_ready():
                     status["health"] = "waiting_for_session"
                 status["error"] = str(error)
             snapshot = {

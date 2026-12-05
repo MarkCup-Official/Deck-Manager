@@ -13,7 +13,7 @@ deckctl set battery '{"limit_enabled":true}'
 deckctl status
 ```
 
-首次安装用管理员权限安装代码与系统单元。屏幕迁移应在 GNOME 登录后的终端执行，脚本会导入已有策略，在新进程应用配置后关闭旧单元的自动启动，并在未通过启动检查时恢复旧单元。可以在浏览器打开 `http://DECK_LAN_IP:8765`，MCP 地址为 `http://DECK_LAN_IP:8766/mcp`。局域网存在额外防火墙规则时，按该网段开放两个 TCP 端口。
+首次安装用管理员权限安装代码与系统单元。安装脚本会等待网页 API 可响应后输出初始状态。屏幕迁移应在 GNOME 登录后的终端执行，脚本会导入已有策略，在新进程应用配置后关闭旧单元的自动启动，并在未通过启动检查时恢复旧单元。可以在浏览器打开 `http://DECK_LAN_IP:8765`，MCP 地址为 `http://DECK_LAN_IP:8766/mcp`。局域网存在额外防火墙规则时，按该网段开放两个 TCP 端口。
 
 升级时使用同一网段重新执行安装脚本，再以桌面用户重启屏幕模块。安装路径 `/opt/deck-manager` 属于 root。状态保存在 `/var/lib/deck-manager` 与 `/var/lib/deck-manager-battery`。网络设置位于 `/etc/deck-manager/network.conf`。
 
